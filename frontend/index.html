@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orientación Vocacional — ITT · UABC · IBERO</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f0f4ff; --bg2: #e8eeff; --surface: #ffffff; --surface2: #f5f7ff;
+      --border: #d1d9f0; --border2: #c3cde8;
+      --accent: #1a56db; --accent-hover: #1648c0; --accent2: #7c3aed; --accent3: #059669;
+      --danger: #dc2626; --warn: #d97706;
+      --text: #0f172a; --text-muted: #475569; --text-dim: #94a3b8;
+      --radius: 16px; --radius-sm: 10px;
+      --shadow: 0 4px 24px rgba(26,86,219,0.10); --shadow-lg: 0 8px 40px rgba(26,86,219,0.14);
+      --font: 'Plus Jakarta Sans', sans-serif; --mono: 'DM Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font); background: var(--bg); color: var(--text);
+      min-height: 100vh; line-height: 1.6;
+      background-image:
+        radial-gradient(ellipse 70% 40% at 10% 0%, rgba(26,86,219,0.07) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 30% at 90% 100%, rgba(124,58,237,0.06) 0%, transparent 60%);
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 12px 24px; display: flex; align-items: center;
+      justify-content: space-between; box-shadow: 0 1px 8px rgba(26,86,219,0.07);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .topbar-logo { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo-icon {
+      width: 36px; height: 36px; background: var(--accent); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .topbar-logo-icon svg { width: 20px; height: 20px; }
+    .topbar-logo-text { font-weight: 800; font-size: 15px; color: var(--text); }
+    .topbar-logo-sub { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+    .topbar-unis { display: flex; gap: 8px; }
+    .uni-badge { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; padding: 4px 10px; border-radius: 100px; border: 1.5px solid; }
+    .uni-itt  { color: #1a56db; border-color: #1a56db; background: rgba(26,86,219,0.07); }
+    .uni-uabc { color: #059669; border-color: #059669; background: rgba(5,150,105,0.07); }
+    .uni-ibero{ color: #7c3aed; border-color: #7c3aed; background: rgba(124,58,237,0.07); }
+
+    .contenedor { max-width: 800px; margin: 0 auto; padding: 32px 16px 80px; }
+    .oculto { display: none !important; }
+
+    /* AVATAR */
+    .avatar-section { display: flex; align-items: center; gap: 24px; margin-bottom: 8px; }
+    .avatar-section.resultado-layout { flex-direction: row-reverse; }
+    .avatar-box {
+      flex-shrink: 0; width: 180px; height: 240px;
+      background: linear-gradient(135deg, rgba(26,86,219,0.06), rgba(124,58,237,0.06));
+      border-radius: var(--radius); border: 1.5px solid var(--border);
+      overflow: hidden; position: relative; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .avatar-box canvas { width: 100% !important; height: 100% !important; }
+    .avatar-img-fallback {
+      width: 100%; height: 100%; object-fit: cover; object-position: center top;
+    }
+    .avatar-fallback {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 100%; gap: 8px;
+    }
+    .avatar-fallback img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
+    .avatar-nombre { font-size: 11px; color: var(--text-muted); font-weight: 600; text-align: center; }
+    .avatar-contenido { flex: 1; }
+    .avatar-burbuja {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius); padding: 16px 20px;
+      box-shadow: var(--shadow); position: relative; margin-bottom: 12px;
+      font-size: 14px; line-height: 1.7; color: var(--text-muted);
+    }
+    .avatar-burbuja::before {
+      content: ''; position: absolute; left: -10px; top: 24px;
+      border: 8px solid transparent; border-right-color: var(--border);
+    }
+    .avatar-burbuja::after {
+      content: ''; position: absolute; left: -8px; top: 25px;
+      border: 7px solid transparent; border-right-color: var(--surface);
+    }
+    .avatar-section.resultado-layout .avatar-burbuja::before {
+      left: auto; right: -10px; border-right-color: transparent; border-left-color: var(--border);
+    }
+    .avatar-section.resultado-layout .avatar-burbuja::after {
+      left: auto; right: -8px; border-right-color: transparent; border-left-color: var(--surface);
+    }
+    .avatar-burbuja strong { color: var(--accent); }
+    .btn-avatar-voz {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: rgba(26,86,219,0.07); border: 1.5px solid rgba(26,86,219,0.2);
+      padding: 6px 14px; border-radius: 100px; cursor: pointer;
+      transition: all 0.15s; font-family: var(--font);
+    }
+    .btn-avatar-voz:hover { background: rgba(26,86,219,0.14); }
+    .btn-avatar-voz svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .avatar-hablando { animation: pulse-border 1s ease-in-out infinite; }
+    @keyframes pulse-border {
+      0%, 100% { box-shadow: var(--shadow); }
+      50% { box-shadow: 0 0 0 4px rgba(26,86,219,0.2), var(--shadow); }
+    }
+
+    /* HEADER */
+    .header { text-align: center; padding: 32px 0 28px; }
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(26,86,219,0.08); border: 1.5px solid rgba(26,86,219,0.2);
+      color: var(--accent); font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px; margin-bottom: 20px;
+    }
+    .header-badge svg { width: 12px; height: 12px; }
+    .header h1 { font-size: clamp(26px,4vw,40px); font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; color: var(--text); margin-bottom: 12px; }
+    .header h1 span { color: var(--accent); }
+    .header p { color: var(--text-muted); font-size: 15px; max-width: 440px; margin: 0 auto; }
+
+    /* CARD */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 32px; margin-bottom: 20px; box-shadow: var(--shadow); }
+    .card-title {
+      font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
+      color: var(--accent); font-family: var(--mono); margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title::before { content: ''; display: block; width: 3px; height: 14px; background: var(--accent); border-radius: 2px; }
+    .card-title svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* FORMULARIO */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-grupo { display: flex; flex-direction: column; gap: 6px; }
+    .form-grupo.full { grid-column: 1 / -1; }
+    label { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.07em; }
+    input, select {
+      background: var(--surface2); border: 1.5px solid var(--border); color: var(--text);
+      font-family: var(--font); font-size: 14px; padding: 10px 14px;
+      border-radius: var(--radius-sm); width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s; -webkit-appearance: none;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(26,86,219,0.12); background: #fff; }
+    input::placeholder { color: var(--text-dim); }
+    select option { background: #fff; }
+
+    /* BOTONES */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 28px; border-radius: var(--radius-sm);
+      font-family: var(--font); font-size: 15px; font-weight: 700;
+      cursor: pointer; border: none; transition: all 0.18s ease;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 4px 16px rgba(26,86,219,0.3); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: rgba(26,86,219,0.05); }
+    .btn-success { background: var(--accent3); color: #fff; box-shadow: 0 4px 16px rgba(5,150,105,0.25); }
+    .btn-success:hover:not(:disabled) { background: #047857; transform: translateY(-1px); }
+    .btn-full { width: 100%; }
+
+    /* ERROR */
+    #error-global {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #fff; border: 1.5px solid var(--danger); color: var(--danger);
+      padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+      z-index: 1000; max-width: 90vw; text-align: center; box-shadow: 0 4px 20px rgba(220,38,38,0.15);
+    }
+
+    /* CARGANDO */
+    #seccion-cargando { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 50vh; gap: 20px; }
+    .spinner { width: 44px; height: 44px; border: 3px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.75s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #msg-cargando { color: var(--text-muted); font-size: 15px; font-weight: 500; }
+
+    /* TEST */
+    .progreso-container { margin-bottom: 28px; }
+    .progreso-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    #num-pregunta { font-family: var(--mono); font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    #texto-progreso { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+    .progreso-barra { height: 6px; background: var(--bg2); border-radius: 100px; overflow: hidden; border: 1px solid var(--border); }
+    #barra-progreso { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 100px; transition: width 0.4s cubic-bezier(0.4,0,0.2,1); }
+    .pregunta-area { font-family: var(--mono); font-size: 10px; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 14px; background: rgba(124,58,237,0.07); border: 1px solid rgba(124,58,237,0.15); padding: 4px 10px; border-radius: 100px; display: inline-block; }
+    .pregunta-texto { font-size: clamp(16px,2.5vw,20px); font-weight: 700; line-height: 1.5; color: var(--text); margin-bottom: 28px; min-height: 60px; }
+    .likert-container { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+    .likert-etiquetas { display: flex; justify-content: space-between; margin-bottom: 2px; }
+    .likert-etiqueta { font-size: 10px; color: var(--text-dim); font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+    .likert-opciones { display: flex; gap: 10px; }
+    .opcion-likert {
+      flex: 1; padding: 14px 6px; background: var(--surface2); border: 2px solid var(--border);
+      border-radius: var(--radius-sm); cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 5px; transition: all 0.15s ease; font-family: var(--font);
+    }
+    .opcion-likert:hover { border-color: var(--accent); background: rgba(26,86,219,0.05); transform: translateY(-1px); }
+    .opcion-likert.seleccionado { border-color: var(--accent); background: rgba(26,86,219,0.08); box-shadow: 0 0 0 3px rgba(26,86,219,0.15); }
+    .num-likert { font-size: 20px; font-weight: 800; color: var(--text-dim); transition: color 0.15s; }
+    .opcion-likert.seleccionado .num-likert { color: var(--accent); }
+    .label-likert { font-size: 9px; text-align: center; color: var(--text-dim); line-height: 1.3; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 600; }
+    .opcion-likert.seleccionado .label-likert { color: var(--accent); }
+    .nav-test { display: flex; justify-content: space-between; gap: 12px; }
+
+    /* RESULTADOS */
+    .resultado-hero { text-align: center; padding: 8px 0 20px; }
+    .resultado-hero .icono-resultado { font-size: 40px; margin-bottom: 10px; display: flex; justify-content: center; }
+    .resultado-hero h2 { font-size: 12px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.14em; color: var(--text-muted); margin-bottom: 6px; }
+    .area-nombre { font-size: clamp(20px,4vw,30px); font-weight: 800; color: var(--accent); line-height: 1.2; margin-bottom: 10px; }
+    .porcentaje-badge { display: inline-block; background: rgba(26,86,219,0.08); border: 2px solid rgba(26,86,219,0.2); color: var(--accent); font-family: var(--mono); font-size: 24px; font-weight: 700; padding: 8px 24px; border-radius: 100px; margin: 8px 0; }
+    .afinidades-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+    .afinidad-card { background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 14px; }
+    .afinidad-label { font-size: 10px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-dim); margin-bottom: 4px; font-weight: 600; }
+    .afinidad-valor { font-size: 14px; font-weight: 700; color: var(--text); }
+    .carrera-nombre-top { font-size: 21px; font-weight: 800; color: var(--text); margin-bottom: 12px; }
+    .carrera-unis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .uni-tag-res { font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 100px; border: 2px solid; }
+    .uni-itt-r  { color: #1a56db; border-color: #1a56db; background: rgba(26,86,219,0.07); }
+    .uni-uabc-r { color: #059669; border-color: #059669; background: rgba(5,150,105,0.07); }
+    .uni-ibero-r{ color: #7c3aed; border-color: #7c3aed; background: rgba(124,58,237,0.07); }
+    .carrera-porque { font-size: 14px; line-height: 1.75; color: var(--text-muted); margin-bottom: 14px; padding: 14px 16px; background: rgba(26,86,219,0.05); border-left: 4px solid var(--accent); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+    .carrera-desc { font-size: 14px; line-height: 1.75; color: var(--text-muted); margin-bottom: 18px; }
+    .carrera-seccion { margin-bottom: 16px; }
+    .carrera-seccion-titulo { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .carrera-seccion-titulo svg { width: 13px; height: 13px; }
+    .tags-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-item { background: var(--surface2); border: 1.5px solid var(--border); color: var(--text); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: var(--radius-sm); }
+    .tag-actitud { border-color: rgba(5,150,105,0.3); color: var(--accent3); background: rgba(5,150,105,0.07); }
+    .otras-carreras-grid { display: flex; flex-direction: column; gap: 12px; }
+    .otra-carrera-card { background: var(--surface2); border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; transition: border-color 0.15s, box-shadow 0.15s; }
+    .otra-carrera-card:hover { border-color: var(--accent); box-shadow: 0 2px 12px rgba(26,86,219,0.1); }
+    .otra-carrera-nombre { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .otra-carrera-uni { font-size: 12px; color: var(--accent); font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; }
+    .otra-carrera-uni svg { width: 11px; height: 11px; }
+    .otra-carrera-desc { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+    .grafica-wrapper { background: var(--surface2); border-radius: var(--radius-sm); border: 1px solid var(--border); padding: 20px; }
+    #grafica-canvas { width: 100%; display: block; }
+    .ranking-lista { display: flex; flex-direction: column; gap: 14px; }
+    .ranking-item { display: flex; flex-direction: column; gap: 6px; }
+    .ranking-label { display: flex; justify-content: space-between; align-items: center; }
+    .ranking-area-nombre { font-size: 13px; font-weight: 700; color: var(--text); }
+    .ranking-pct { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; }
+    .ranking-barra-bg { height: 8px; background: var(--bg2); border-radius: 100px; overflow: hidden; border: 1px solid var(--border); }
+    .ranking-barra-fill { height: 100%; border-radius: 100px; transition: width 0.8s cubic-bezier(0.4,0,0.2,1); }
+    .consistencia-ok { color: var(--accent3); font-weight: 700; }
+    .consistencia-alerta { color: var(--warn); font-weight: 700; }
+
+    @media (max-width: 600px) {
+      .avatar-section { flex-direction: column; align-items: center; }
+      .avatar-section.resultado-layout { flex-direction: column; }
+      .avatar-box { width: 140px; height: 190px; }
+      .avatar-burbuja::before, .avatar-burbuja::after { display: none; }
+      .card { padding: 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grupo.full { grid-column: 1; }
+      .afinidades-grid { grid-template-columns: 1fr; }
+      .likert-opciones { gap: 6px; }
+      .opcion-likert { padding: 10px 4px; }
+      .opcion-likert .label-likert { display: none; }
+      .topbar-unis { display: none; }
+    }
+
+    #exito-global { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #f0fdf4; border: 1.5px solid #86efac; color: #166534; padding: 12px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; z-index: 1000; max-width: 90vw; text-align: center; box-shadow: 0 4px 20px rgba(5,150,105,0.15); }
+    .btn-pdf { background: linear-gradient(135deg, #dc2626, #b91c1c); color: #fff; box-shadow: 0 4px 16px rgba(220,38,38,0.25); }
+    .btn-pdf:hover:not(:disabled) { background: linear-gradient(135deg, #b91c1c, #991b1b); transform: translateY(-1px); }
+    .btn-historial { background: var(--surface2); color: var(--accent2); border: 1.5px solid rgba(124,58,237,0.3); }
+    .btn-historial:hover:not(:disabled) { background: rgba(124,58,237,0.07); border-color: var(--accent2); }
+    .historial-badge-wrap { position: relative; display: inline-flex; }
+    #historial-badge { position: absolute; top: -6px; right: -6px; background: var(--accent2); color: #fff; font-size: 9px; font-weight: 700; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--mono); }
+    .resultado-acciones { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+    .tiempo-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(5,150,105,0.08); border: 1.5px solid rgba(5,150,105,0.2); color: var(--accent3); font-family: var(--mono); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 100px; }
+    .tiempo-badge svg { width: 12px; height: 12px; }
+
+    /* PDF PREVIEW MODAL */
+    .modal-overlay { position:fixed;inset:0;background:rgba(15,23,42,0.7);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px; }
+    .modal-overlay.oculto { display:none!important; }
+    .modal-box { background:#fff;border-radius:var(--radius);box-shadow:0 24px 80px rgba(0,0,0,0.3);width:100%;max-width:700px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden; }
+    .modal-header { padding:16px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0; }
+    .modal-header-title { font-size:15px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:8px; }
+    .modal-header-title svg { width:18px;height:18px;color:var(--danger,#dc2626); }
+    .modal-close { background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.15s; }
+    .modal-close:hover { background:#fee2e2;border-color:#fca5a5;color:#dc2626; }
+    .modal-close svg { width:16px;height:16px; }
+    .modal-body { flex:1;overflow-y:auto;padding:24px; }
+    .modal-footer { padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end;flex-shrink:0;background:var(--surface2); }
+    /* PDF preview styles inside modal */
+    .pdf-preview { font-family:Arial,sans-serif;background:#fff; }
+    .pdf-preview .pdf-header { background:linear-gradient(135deg,#0f172a,#1a56db);padding:24px 28px;color:white;border-radius:var(--radius-sm) var(--radius-sm) 0 0; }
+    .pdf-preview .pdf-header-top { display:flex;justify-content:space-between;align-items:flex-start; }
+    .pdf-preview .pdf-inst { font-size:10px;letter-spacing:2px;opacity:0.6;margin-bottom:4px;text-transform:uppercase; }
+    .pdf-preview .pdf-title { font-size:20px;font-weight:800;line-height:1.2; }
+    .pdf-preview .pdf-sub { font-size:11px;opacity:0.7;margin-top:4px; }
+    .pdf-preview .pdf-fecha { font-size:11px;opacity:0.7;text-align:right; }
+    .pdf-preview .pdf-datos { background:#f8fafc;border-bottom:2px solid #e2e8f0;padding:16px 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px; }
+    .pdf-preview .pdf-dato-label { font-size:9px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px; }
+    .pdf-preview .pdf-dato-val { font-size:12px;font-weight:700;color:#0f172a;margin-top:2px; }
+    .pdf-preview .pdf-body { padding:20px 28px; }
+    .pdf-preview .pdf-perfil { background:#eff6ff;border:2px solid #bfdbfe;border-radius:10px;padding:20px;text-align:center;margin-bottom:16px; }
+    .pdf-preview .pdf-perfil-label { font-size:9px;font-weight:700;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px; }
+    .pdf-preview .pdf-perfil-area { font-size:22px;font-weight:800;color:#1a56db;margin-bottom:6px; }
+    .pdf-preview .pdf-perfil-pct { display:inline-block;background:#1a56db;color:white;font-size:24px;font-weight:700;padding:6px 24px;border-radius:50px; }
+    .pdf-preview .pdf-perfil-sub { display:flex;justify-content:center;gap:24px;margin-top:10px; }
+    .pdf-preview .pdf-perfil-sub-item { text-align:center; }
+    .pdf-preview .pdf-perfil-sub-label { font-size:9px;color:#94a3b8;text-transform:uppercase; }
+    .pdf-preview .pdf-perfil-sub-val { font-size:12px;font-weight:700;color:#475569;margin-top:2px; }
+    .pdf-preview .pdf-carrera-box { border:2px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px; }
+    .pdf-preview .pdf-section-label { font-size:9px;font-weight:700;color:#64748b;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px; }
+    .pdf-preview .pdf-carrera-nombre { font-size:17px;font-weight:800;color:#0f172a;margin-bottom:6px; }
+    .pdf-preview .pdf-unis { font-size:11px;color:#1a56db;font-weight:600;margin-bottom:10px; }
+    .pdf-preview .pdf-porque { background:#eff6ff;border-left:4px solid #1a56db;padding:10px 14px;border-radius:0 6px 6px 0;font-size:12px;color:#475569;line-height:1.6;margin-bottom:10px; }
+    .pdf-preview .pdf-tags { display:flex;flex-wrap:wrap;gap:5px;margin-top:6px; }
+    .pdf-preview .pdf-tag { font-size:10px;font-weight:600;padding:2px 8px;border-radius:50px;background:#eff6ff;border:1px solid #bfdbfe;color:#1a56db; }
+    .pdf-preview .pdf-tag-green { background:#f0fdf4;border-color:#bbf7d0;color:#059669; }
+    .pdf-preview .pdf-ranking { border:2px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:16px; }
+    .pdf-preview .pdf-rank-row { display:flex;align-items:center;gap:10px;padding:5px 0; }
+    .pdf-preview .pdf-rank-name { font-size:11px;color:#0f172a;width:180px;flex-shrink:0; }
+    .pdf-preview .pdf-rank-bar-bg { flex:1;height:10px;background:#e8eeff;border-radius:5px;overflow:hidden; }
+    .pdf-preview .pdf-rank-bar { height:100%;border-radius:5px; }
+    .pdf-preview .pdf-rank-pct { font-size:11px;font-weight:700;width:36px;text-align:right;flex-shrink:0; }
+    .pdf-preview .pdf-footer { background:#f8fafc;border-top:2px solid #e2e8f0;padding:12px 28px;text-align:center;font-size:10px;color:#94a3b8;border-radius:0 0 var(--radius-sm) var(--radius-sm); }
+    .btn-danger { background:#dc2626;color:#fff;box-shadow:0 4px 16px rgba(220,38,38,0.25); }
+    .btn-danger:hover:not(:disabled) { background:#b91c1c;transform:translateY(-1px); }
+    .tiempo-badge { display:inline-flex;align-items:center;gap:6px;background:rgba(5,150,105,0.08);border:1.5px solid rgba(5,150,105,0.2);color:var(--accent3);font-family:var(--mono);font-size:12px;font-weight:600;padding:4px 12px;border-radius:100px; }
+    .tiempo-badge svg { width:12px;height:12px; }
+    .resultado-acciones { display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px; }
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="topbar-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+    </div>
+    <div>
+      <div class="topbar-logo-text">Orientación Vocacional</div>
+      <div class="topbar-logo-sub">Sistema de evaluación profesional</div>
+    </div>
+  </div>
+  <div class="topbar-unis">
+    <span class="uni-badge uni-itt">ITT</span>
+    <span class="uni-badge uni-uabc">UABC</span>
+    <span class="uni-badge uni-ibero">IBERO</span>
+  </div>
+</div>
+
+<div class="contenedor">
+  <div id="error-global" class="oculto"></div>
+  <div id="exito-global" class="oculto"></div>
+
+  <!-- FORMULARIO -->
+  <section id="seccion-formulario">
+    <div class="header">
+      <div class="header-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Test Vocacional · 120 preguntas
+      </div>
+      <h1>Descubre tu <span>vocación</span> profesional</h1>
+      <p>Responde el test y recibe tu perfil con carreras recomendadas en Tijuana.</p>
+    </div>
+
+    <!-- AVATAR BIENVENIDA -->
+    <div class="card" style="padding:24px">
+      <div class="avatar-section">
+        <div class="avatar-box" id="avatar-box-inicio">
+          <canvas id="avatar-inicio"></canvas>
+        </div>
+        <div class="avatar-contenido">
+          <div class="avatar-burbuja" id="burbuja-inicio">
+            ¡Hola! Soy tu <strong>orientadora vocacional</strong>. Voy a ayudarte a descubrir cuál es la carrera ideal para ti.<br><br>
+            Completa tus datos y comienza el test. ¡Tómate tu tiempo y responde con sinceridad!
+          </div>
+          <button class="btn-avatar-voz" onclick="avatarSaludar()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Escuchar bienvenida
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Datos personales
+      </div>
+      <form id="form-inicio" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-grupo full">
+            <label for="nombre">Nombre completo *</label>
+            <input type="text" id="nombre" name="nombre" placeholder="Tu nombre completo" required />
+          </div>
+          <div class="form-grupo">
+            <label for="sexo">Sexo</label>
+            <select id="sexo" name="sexo">
+              <option value="">Seleccionar</option>
+              <option value="Masculino">Masculino</option>
+              <option value="Femenino">Femenino</option>
+              <option value="Otro">Otro</option>
+              <option value="Prefiero no decir">Prefiero no decir</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label for="edad">Edad</label>
+            <input type="number" id="edad" name="edad" min="10" max="100" placeholder="Ej: 17" />
+          </div>
+          <div class="form-grupo">
+            <label for="ciudad">Ciudad</label>
+            <input type="text" id="ciudad" name="ciudad" placeholder="Ej: Tijuana" />
+          </div>
+          <div class="form-grupo">
+            <label for="estado">Estado</label>
+            <input type="text" id="estado" name="estado" placeholder="Ej: Baja California" />
+          </div>
+          <div class="form-grupo full">
+            <label for="escuela">Escuela / Institución</label>
+            <input type="text" id="escuela" name="escuela" placeholder="Nombre de tu escuela" />
+          </div>
+          <div class="form-grupo">
+            <label for="nivel_educativo">Nivel educativo</label>
+            <select id="nivel_educativo" name="nivel_educativo">
+              <option value="">Seleccionar</option>
+              <option value="Secundaria">Secundaria</option>
+              <option value="Preparatoria">Preparatoria / Bachillerato</option>
+              <option value="Universidad">Universidad</option>
+              <option value="Posgrado">Posgrado</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form-grupo">
+            <label for="grado">Grado / Semestre</label>
+            <input type="text" id="grado" name="grado" placeholder="Ej: 3° semestre" />
+          </div>
+          <div class="form-grupo">
+            <label for="primera_opcion">Primera opción de carrera</label>
+            <input type="text" id="primera_opcion" name="primera_opcion" placeholder="¿Qué carrera te interesa?" />
+          </div>
+          <div class="form-grupo">
+            <label for="segunda_opcion">Segunda opción de carrera</label>
+            <input type="text" id="segunda_opcion" name="segunda_opcion" placeholder="Otra opción (opcional)" />
+          </div>
+          <div class="form-grupo full" style="margin-top:8px">
+            <button type="submit" class="btn btn-primary btn-full">
+              Comenzar test
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- CARGANDO -->
+  <section id="seccion-cargando" class="oculto">
+    <div class="spinner"></div>
+    <p id="msg-cargando">Procesando...</p>
+  </section>
+
+  <!-- TEST -->
+  <section id="seccion-test" class="oculto">
+    <div class="card" style="margin-top:24px">
+      <div class="progreso-container">
+        <div class="progreso-header">
+          <span id="num-pregunta">Pregunta 1 de 120</span>
+          <span id="texto-progreso">0%</span>
+        </div>
+        <div class="progreso-barra"><div id="barra-progreso" style="width:0%"></div></div>
+      </div>
+      <p class="pregunta-area" id="area-pregunta">Área: —</p>
+      <p class="pregunta-texto" id="texto-pregunta">Cargando...</p>
+      <div class="likert-container">
+        <div class="likert-etiquetas">
+          <span class="likert-etiqueta">Nunca me describe</span>
+          <span class="likert-etiqueta">Me describe totalmente</span>
+        </div>
+        <div class="likert-opciones">
+          <button class="opcion-likert" data-valor="1" type="button"><span class="num-likert">1</span><span class="label-likert">Nunca</span></button>
+          <button class="opcion-likert" data-valor="2" type="button"><span class="num-likert">2</span><span class="label-likert">Poco</span></button>
+          <button class="opcion-likert" data-valor="3" type="button"><span class="num-likert">3</span><span class="label-likert">Neutral</span></button>
+          <button class="opcion-likert" data-valor="4" type="button"><span class="num-likert">4</span><span class="label-likert">Bastante</span></button>
+          <button class="opcion-likert" data-valor="5" type="button"><span class="num-likert">5</span><span class="label-likert">Totalmente</span></button>
+        </div>
+      </div>
+      <div class="nav-test">
+        <button id="btn-anterior" class="btn btn-secondary" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+          Anterior
+        </button>
+        <button id="btn-siguiente" class="btn btn-primary" type="button">
+          Siguiente
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button id="btn-finalizar" class="btn btn-success oculto" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Ver mis resultados
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section id="seccion-resultado" class="oculto">
+
+    <!-- AVATAR RESULTADOS -->
+    <div class="card" style="padding:24px;margin-top:24px">
+      <div class="avatar-section resultado-layout">
+        <div class="avatar-box" id="avatar-box-resultado">
+          <canvas id="avatar-resultado"></canvas>
+        </div>
+        <div class="avatar-contenido">
+          <div class="avatar-burbuja" id="burbuja-resultado">
+            ¡Excelente trabajo! Ya tengo tu <strong>perfil vocacional completo</strong>.<br><br>
+            Aquí tienes tus resultados con las carreras más recomendadas para ti en Tijuana.
+          </div>
+          <button class="btn-avatar-voz" onclick="hablarResultadosAudio()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Escuchar mi resultado
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero resultados -->
+    <div class="card">
+      <div class="resultado-hero">
+        <div class="icono-resultado">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1a56db" stroke-width="1.5"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <h2>Tu perfil dominante</h2>
+        <div class="area-nombre" id="area-dominante">—</div>
+        <div class="porcentaje-badge" id="porcentaje-mayor">—%</div>
+      </div>
+      <div class="afinidades-grid">
+        <div class="afinidad-card"><div class="afinidad-label">Segunda afinidad</div><div class="afinidad-valor" id="area-segunda">—</div></div>
+        <div class="afinidad-card"><div class="afinidad-label">Tercera afinidad</div><div class="afinidad-valor" id="area-tercera">—</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        Carrera recomendada
+      </div>
+      <div id="carrera-detalle"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        Otras opciones en tu área
+      </div>
+      <div class="otras-carreras-grid" id="otras-carreras"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Compatibilidad por área
+      </div>
+      <div class="grafica-wrapper"><canvas id="grafica-canvas"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Porcentaje completo por área
+      </div>
+      <div class="ranking-lista" id="ranking-areas"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Control de consistencia
+      </div>
+      <p id="consistencia" style="font-size:14px;color:var(--text-muted)"></p>
+    </div>
+
+    <div style="text-align:center;margin-top:8px">
+      <div style="margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px">
+        <span class="tiempo-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Tiempo: <span id="tiempo-empleado">—</span></span>
+      </div>
+      <div class="resultado-acciones" style="justify-content:center">
+      <button id="btn-descargar-pdf" class="btn btn-danger" onclick="abrirVistaPreviaPDF()" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        Ver / Descargar PDF
+      </button>
+
+      <button id="btn-reiniciar" class="btn btn-secondary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.67"/></svg>
+        Realizar test nuevamente
+      </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PDF PREVIEW MODAL -->
+  <div id="modal-pdf" class="modal-overlay oculto">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-header-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Vista previa — Reporte Vocacional
+        </div>
+        <button class="modal-close" onclick="cerrarModalPDF()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="pdf-preview-content" class="pdf-preview"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="cerrarModalPDF()">Cerrar</button>
+        <button class="btn btn-danger" onclick="imprimirPDF()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          Imprimir / Guardar PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PixiJS v6 + pixi-live2d-display -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pixi.js/6.5.10/browser/pixi.min.js"></script>
+<script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display@0.4.0/dist/index.min.js"></script>
+
+<script>
+// Avatar de respaldo cuando Live2D no carga — imagen real del modelo
+var AVATAR_FALLBACK_SRC = "./avatar_fallback.png";
+
+function mostrarAvatarFallback(canvasId) {
+  var canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  canvas.style.display = "none";
+  var box = canvas.parentElement;
+  if (!box) return;
+  var div = document.createElement("div");
+  div.className = "avatar-fallback";
+  var img = document.createElement("img");
+  img.src = AVATAR_FALLBACK_SRC;
+  img.alt = "Orientadora Vocacional";
+  var nombre = document.createElement("div");
+  nombre.className = "avatar-nombre";
+  nombre.textContent = "Orientadora Vocacional";
+  div.appendChild(img);
+  div.appendChild(nombre);
+  box.appendChild(div);
+}
+</script>
+
+<script src="./api.js"></script>
+<script src="./avatar.js"></script>
+<script src="./app.js"></script>
+
+</body>
+</html>

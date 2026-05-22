@@ -1,0 +1,121 @@
+[
+{
+"nombre":"Ingeniería en Sistemas",
+"areas":["ingenieria"],
+"universidades":["Instituto Tecnológico de Tijuana","Universidad Autónoma de Baja California"],
+"descripcion":"Esta carrera es recomendada porque mostraste interés en tecnología, lógica y resolución de problemas.",
+"materias":[
+"Programación",
+"Estructuras de Datos",
+"Inteligencia Artificial",
+"Bases de Datos",
+"Redes"
+],
+"actitudes":[
+"Pensamiento lógico",
+"Curiosidad tecnológica",
+"Resolución de problemas",
+"Aprendizaje continuo"
+]
+},
+
+{
+"nombre":"Ingeniería Industrial",
+"areas":["ingenieria","negocios"],
+"universidades":["Instituto Tecnológico de Tijuana","Universidad Autónoma de Baja California"],
+"descripcion":"Tu perfil muestra interés en optimizar procesos y trabajar con sistemas organizacionales.",
+"materias":[
+"Investigación de Operaciones",
+"Logística",
+"Gestión de Calidad",
+"Estadística",
+"Administración"
+],
+"actitudes":[
+"Liderazgo",
+"Organización",
+"Análisis de procesos",
+"Trabajo en equipo"
+]
+},
+
+{
+"nombre":"Arquitectura",
+"areas":["creativo"],
+"universidades":["Universidad Autónoma de Baja California"],
+"descripcion":"Tus respuestas indican habilidades creativas y gusto por el diseño y la construcción.",
+"materias":[
+"Diseño Arquitectónico",
+"Dibujo",
+"Urbanismo",
+"Construcción",
+"Historia de la Arquitectura"
+],
+"actitudes":[
+"Creatividad",
+"Pensamiento visual",
+"Atención al detalle",
+"Innovación"
+]
+},
+
+{
+"nombre":"Administración",
+"areas":["negocios"],
+"universidades":["Universidad Autónoma de Baja California","CETYS Universidad"],
+"descripcion":"Mostraste interés en negocios, liderazgo y toma de decisiones.",
+"materias":[
+"Marketing",
+"Finanzas",
+"Gestión Empresarial",
+"Contabilidad",
+"Estrategia"
+],
+"actitudes":[
+"Liderazgo",
+"Comunicación",
+"Visión estratégica",
+"Toma de decisiones"
+]
+},
+
+{
+"nombre":"Psicología",
+"areas":["social"],
+"universidades":["Universidad Autónoma de Baja California"],
+"descripcion":"Tus respuestas muestran empatía e interés en comprender el comportamiento humano.",
+"materias":[
+"Psicología General",
+"Psicología Social",
+"Neuropsicología",
+"Psicología Clínica",
+"Metodología de Investigación"
+],
+"actitudes":[
+"Empatía",
+"Escucha activa",
+"Análisis emocional",
+"Interés por las personas"
+]
+},
+
+{
+"nombre":"Medicina",
+"areas":["salud"],
+"universidades":["Universidad Autónoma de Baja California"],
+"descripcion":"Tus respuestas muestran interés en ciencias de la salud y ayudar a las personas.",
+"materias":[
+"Anatomía",
+"Fisiología",
+"Bioquímica",
+"Farmacología",
+"Clínica"
+],
+"actitudes":[
+"Responsabilidad",
+"Empatía",
+"Disciplina",
+"Vocación de servicio"
+]
+}
+]

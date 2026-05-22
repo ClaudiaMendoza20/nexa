@@ -1,0 +1,65 @@
+{
+  "Ingeniería en Sistemas": {
+    "Matematicas": 0.35,
+    "Fisica": 0.2,
+    "Informatica": 0.3,
+    "Comunicacion": 0.05,
+    "Historia": 0.03,
+    "Etica": 0.02,
+    "Economia": 0.05
+  },
+  "Administracion": {
+    "Matematicas": 0.2,
+    "Fisica": 0.05,
+    "Informatica": 0.1,
+    "Comunicacion": 0.25,
+    "Historia": 0.1,
+    "Etica": 0.1,
+    "Economia": 0.2
+  },
+  "Derecho": {
+    "Matematicas": 0.05,
+    "Fisica": 0.05,
+    "Informatica": 0.05,
+    "Comunicacion": 0.35,
+    "Historia": 0.25,
+    "Etica": 0.2,
+    "Economia": 0.05
+  },
+  "Medicina": {
+    "Matematicas": 0.2,
+    "Fisica": 0.2,
+    "Informatica": 0.05,
+    "Comunicacion": 0.15,
+    "Historia": 0.05,
+    "Etica": 0.2,
+    "Economia": 0.15
+  },
+  "Diseño Grafico": {
+    "Matematicas": 0.05,
+    "Fisica": 0.05,
+    "Informatica": 0.25,
+    "Comunicacion": 0.3,
+    "Historia": 0.1,
+    "Etica": 0.1,
+    "Economia": 0.15
+  },
+  "Psicologia": {
+    "Matematicas": 0.1,
+    "Fisica": 0.05,
+    "Informatica": 0.1,
+    "Comunicacion": 0.3,
+    "Historia": 0.2,
+    "Etica": 0.2,
+    "Economia": 0.05
+  },
+  "Ingenieria Civil": {
+    "Matematicas": 0.35,
+    "Fisica": 0.35,
+    "Informatica": 0.1,
+    "Comunicacion": 0.05,
+    "Historia": 0.05,
+    "Etica": 0.05,
+    "Economia": 0.05
+  }
+}

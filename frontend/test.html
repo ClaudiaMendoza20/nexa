@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Orientador Vocacional</title>
+
+<link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<header class="header">
+
+<h1>Test de Orientación Vocacional</h1>
+<p>Descubre qué carrera se adapta mejor a tu perfil</p>
+
+</header>
+
+<div class="container">
+
+<div class="card">
+
+<div class="progress-container">
+<div id="progress"></div>
+</div>
+
+<p id="numeroPregunta"></p>
+
+<h2 id="pregunta"></h2>
+
+<div class="opciones">
+
+<button onclick="responder(this,5)">
+Totalmente de acuerdo
+</button>
+
+<button onclick="responder(this,4)">
+De acuerdo
+</button>
+
+<button onclick="responder(this,3)">
+Neutral
+</button>
+
+<button onclick="responder(this,2)">
+En desacuerdo
+</button>
+
+<button onclick="responder(this,1)">
+Totalmente en desacuerdo
+</button>
+
+</div>
+
+<div class="nav">
+
+<button onclick="anterior()">
+Anterior
+</button>
+
+<button onclick="siguiente()">
+Siguiente
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- 🔥 IMPORTANTE: ESTE ORDEN -->
+
+<script src="api.js"></script>
+
+<script src="app.js"></script>
+
+</body>
+
+</html>cd backend

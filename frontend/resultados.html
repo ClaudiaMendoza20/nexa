@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<title>Resultados</title>
+
+<link rel="stylesheet" href="styles.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+
+<body>
+
+<header class="header-resultados">
+
+<h1>Resultados del Test Vocacional</h1>
+<p>Estas carreras coinciden con tu perfil</p>
+
+</header>
+
+<div class="resultados-container">
+
+<div class="grafica-card">
+
+<h2>Compatibilidad por Carrera</h2>
+
+<canvas id="grafica"></canvas>
+
+</div>
+
+<h2 class="titulo-carreras">Carreras recomendadas</h2>
+
+<div id="topCarreras" class="carreras-grid"></div>
+
+<div class="boton-container">
+
+<button onclick="reiniciar()" class="btn-reiniciar">
+Reiniciar Test
+</button>
+
+</div>
+
+</div>
+
+<script src="chart.js"></script>
+
+</body>
+</html>

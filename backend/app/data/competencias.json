@@ -1,0 +1,51 @@
+{
+  "Ingeniería en Sistemas": [
+    "Programación y desarrollo de software",
+    "Pensamiento lógico y matemático",
+    "Resolución de problemas complejos",
+    "Análisis de sistemas",
+    "Trabajo con tecnologías digitales"
+  ],
+  "Administracion": [
+    "Gestión de recursos y proyectos",
+    "Toma de decisiones estratégicas",
+    "Comunicación efectiva",
+    "Liderazgo y trabajo en equipo",
+    "Análisis financiero básico"
+  ],
+  "Derecho": [
+    "Argumentación y debate",
+    "Análisis crítico de información",
+    "Interpretación de normas y leyes",
+    "Comunicación oral y escrita",
+    "Pensamiento ético"
+  ],
+  "Medicina": [
+    "Análisis científico",
+    "Toma de decisiones bajo presión",
+    "Empatía y trato humano",
+    "Pensamiento crítico",
+    "Responsabilidad ética"
+  ],
+  "Diseño Grafico": [
+    "Creatividad e innovación",
+    "Comunicación visual",
+    "Uso de herramientas digitales",
+    "Diseño y composición visual",
+    "Pensamiento conceptual"
+  ],
+  "Psicologia": [
+    "Análisis del comportamiento humano",
+    "Empatía y escucha activa",
+    "Comunicación interpersonal",
+    "Pensamiento crítico",
+    "Ética profesional"
+  ],
+  "Ingenieria Civil": [
+    "Análisis estructural",
+    "Resolución de problemas físicos",
+    "Pensamiento matemático avanzado",
+    "Planificación de proyectos",
+    "Trabajo en equipo"
+  ]
+}
