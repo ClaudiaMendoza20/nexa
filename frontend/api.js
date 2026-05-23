@@ -4,39 +4,65 @@
  */
 
 // Siempre apuntar al backend en puerto 8000
-var API_URL = "http://127.0.0.1:8000";
-window.API_URL = API_URL;
+const API_URL = (() => {
+  const host = window.location.hostname;
+
+  if (host.includes("app.github.dev")) {
+    return window.location.origin.replace("-3000", "-8000");
+  }
+
+  return "http://localhost:8000";
+})();
 
 async function apiFetch(endpoint, options) {
   options = options || {};
   var url = API_URL + endpoint;
 
+  var controller = new AbortController();
+  var timeout = setTimeout(() => controller.abort(), 15000);
+
   var config = Object.assign({}, options, {
     headers: Object.assign(
-      { "Content-Type": "application/json", Accept: "application/json" },
+      {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-App": "vocacional-v1"
+      },
       options.headers || {}
     ),
+    signal: controller.signal
   });
 
   var response;
+
   try {
     response = await fetch(url, config);
   } catch (err) {
     throw new Error(
-      "No se pudo conectar con el servidor.\n" +
-      "Asegúrate de que uvicorn esté corriendo:\n" +
-      "cd backend  →  uvicorn app.main:app --reload"
+      err.name === "AbortError"
+        ? "El servidor tardó demasiado en responder."
+        : "No se pudo conectar con el servidor. ¿Está corriendo uvicorn?"
     );
+  } finally {
+    clearTimeout(timeout);
   }
 
-  var text = "";
-  try { text = await response.text(); } catch(e) {}
+  let data = null;
 
-  var data = null;
-  try { data = text ? JSON.parse(text) : null; } catch(e) {}
+  try {
+    const text = await response.text();
+    data = text ? JSON.parse(text) : null;
+  } catch (e) {
+    data = null;
+  }
 
   if (!response.ok) {
-    var msg = (data && data.detail) || (data && data.message) || response.statusText || ("Error " + response.status);
+    var msg =
+      (data && data.detail) ||
+      (data && data.message) ||
+      response.statusText ||
+      ("Error HTTP " + response.status);
+
     throw new Error(msg);
   }
 
@@ -67,3 +93,5 @@ async function finalizarUsuario(usuarioId, tiempoTotal) {
     method: "PATCH",
   });
 }
+
+window.API_URL = API_URL;

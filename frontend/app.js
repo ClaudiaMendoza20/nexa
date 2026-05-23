@@ -270,7 +270,7 @@ document.addEventListener("DOMContentLoaded", async function() {
   try { await cargarPreguntas(); }
   catch (err) { mostrarError("Error cargando preguntas: " + err.message); }
 
-  setTimeout(function() { iniciarAvatar("avatar-inicio"); }, 600);
+  setTimeout(function() { initAvatar("avatar-inicio"); }, 600);
 
   var form = $("form-inicio");
   if (form) {
@@ -489,7 +489,7 @@ async function procesarResultados() {
     mostrarSeccion("seccion-resultado");
     renderizarResultados(res);
 
-    setTimeout(function() { hablarResultadosAudio(); }, 500);
+    setTimeout(function() { hablarResultados(); }, 500);
 
   } catch (err) {
     mostrarError("Error calculando resultados: " + err.message);
