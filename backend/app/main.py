@@ -1,66 +1,64 @@
 """
 Sistema de Orientación Vocacional — Backend FastAPI
-Sin dependencia de TensorFlow/predictor para funcionar correctamente
+Conecta a Supabase via REST API directamente (sin librería supabase-py)
+Ejecutar: uvicorn app.main:app --reload
 """
+from app.predictor import VocationalPredictor
 from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
-from typing import Optional, List, Any, Dict
+from typing import Optional, List, Dict, Any
 from datetime import datetime
-import uuid, httpx, math
+from typing import Dict
+import uuid
+import httpx
+import base64
 
-# ── Configuración ─────────────────────────────────────────────────────────────
-SUPABASE_URL         = "https://qpdaxnqhhcijjpwzjwdc.supabase.co"
-SUPABASE_SERVICE_KEY = ""
+from app.config import (
+    SUPABASE_URL, SUPABASE_KEY, SUPABASE_SERVICE_KEY,
+    ALLOWED_ORIGINS, CARRERAS_POR_AREA, AREA_NOMBRES,
+    PREGUNTA_INVERTIDA_DESDE, PREGUNTA_INVERTIDA_HASTA,
+)
+from app.security import (
+    sanitize_text, validate_edad,
+    validate_respuesta, validate_numero_pregunta,
+    SecurityHeaders,
+)
 
-ALLOWED_ORIGINS = [
-    "http://localhost:3000", "http://127.0.0.1:3000",
-    "http://localhost:5500", "http://127.0.0.1:5500",
-    "http://localhost:5501", "http://127.0.0.1:5501",
-    "http://localhost:8080", "http://127.0.0.1:8080",
-]
+BASE_DIR = Path(__file__).resolve().parent
 
-AREA_NOMBRES = {
-    "A": "Tecnología y Programación", "B": "Ciencias Naturales",
-    "C": "Ciencias de la Salud",      "D": "Negocios y Administración",
-    "E": "Ciencias Sociales",         "F": "Comunicación y Lenguaje",
-    "G": "Arte y Diseño",             "H": "Ingeniería Aplicada",
-    "I": "Preferencias Personales",   "J": "Pensamiento Analítico",
-    "K": "Valores y Humanidades",     "L": "Control de Consistencia",
-}
+ELEVEN_API_KEY = "sk_1ca1f2f1f8ef74cfd86db3f3bb9e739aa779bdf638724062"
+ELEVEN_VOICE_ID = "hpp4J3VqNfWAUOO0d1Us"
 
-CARRERAS_POR_AREA = {
-    "A": ["Ingeniería en Sistemas Computacionales", "Inteligencia Artificial", "Ciberseguridad"],
-    "B": ["Biología", "Química", "Biotecnología"],
-    "C": ["Medicina", "Psicología", "Enfermería", "Nutrición"],
-    "D": ["Administración de Empresas", "Finanzas", "Marketing"],
-    "E": ["Derecho", "Criminología", "Sociología"],
-    "F": ["Ciencias de la Comunicación", "Docencia / Pedagogía", "Periodismo"],
-    "G": ["Diseño Gráfico", "Arquitectura", "Animación Digital"],
-    "H": ["Ingeniería Civil", "Ingeniería Industrial", "Mecatrónica"],
-    "I": ["Psicología", "Recursos Humanos"],
-    "J": ["Matemáticas", "Estadística", "Economía"],
-    "K": ["Filosofía", "Trabajo Social"],
-    "L": ["Orientación personalizada recomendada"],
-}
+predictor = VocationalPredictor(
+    model_path=str(BASE_DIR / "models" / "modelo.keras"),
+    columns_path=str(BASE_DIR / "models" / "columnas.json")
+)
 
-PREGUNTA_INVERTIDA_DESDE = 211
-PREGUNTA_INVERTIDA_HASTA = 220
+class IARequest(BaseModel):
+    sexo: str
+    edad: int
+    ciudad: str
+    respuestas: Dict[str, int]
 
-# ── Supabase REST ─────────────────────────────────────────────────────────────
+# ── Supabase REST directo ─────────────────────────────────────────────────────
 SUPA_REST = SUPABASE_URL.rstrip("/") + "/rest/v1"
 SUPA_HEADERS = {
-    "apikey":        SUPABASE_SERVICE_KEY,
+    "apikey": SUPABASE_SERVICE_KEY,
     "Authorization": f"Bearer {SUPABASE_SERVICE_KEY}",
-    "Content-Type":  "application/json",
-    "Prefer":        "return=representation",
+    "Content-Type": "application/json",
+    "Prefer": "return=representation",
 }
 
 async def supa_insert(tabla: str, data: dict) -> dict:
     async with httpx.AsyncClient() as client:
-        r = await client.post(f"{SUPA_REST}/{tabla}", json=data,
-                              headers=SUPA_HEADERS, timeout=10)
+        r = await client.post(
+            f"{SUPA_REST}/{tabla}",
+            json=data,
+            headers=SUPA_HEADERS,
+            timeout=10,
+        )
         if r.status_code not in (200, 201):
             raise HTTPException(500, f"Supabase error {r.status_code}: {r.text}")
         result = r.json()
@@ -68,20 +66,29 @@ async def supa_insert(tabla: str, data: dict) -> dict:
 
 async def supa_insert_many(tabla: str, data: list) -> list:
     async with httpx.AsyncClient() as client:
-        r = await client.post(f"{SUPA_REST}/{tabla}", json=data,
-                              headers=SUPA_HEADERS, timeout=15)
+        r = await client.post(
+            f"{SUPA_REST}/{tabla}",
+            json=data,
+            headers=SUPA_HEADERS,
+            timeout=15,
+        )
         if r.status_code not in (200, 201):
             raise HTTPException(500, f"Supabase error {r.status_code}: {r.text}")
         return r.json()
 
 async def supa_update(tabla: str, filtro: str, data: dict):
     async with httpx.AsyncClient() as client:
-        r = await client.patch(f"{SUPA_REST}/{tabla}?{filtro}", json=data,
-                               headers=SUPA_HEADERS, timeout=10)
+        r = await client.patch(
+            f"{SUPA_REST}/{tabla}?{filtro}",
+            json=data,
+            headers=SUPA_HEADERS,
+            timeout=10,
+        )
         if r.status_code not in (200, 201, 204):
             raise HTTPException(500, f"Supabase error {r.status_code}: {r.text}")
 
 async def supa_select(tabla: str, filtro: str = "", order: str = "") -> list:
+    url = f"{SUPA_REST}/{tabla}"
     params = {}
     if filtro:
         for part in filtro.split("&"):
@@ -90,60 +97,62 @@ async def supa_select(tabla: str, filtro: str = "", order: str = "") -> list:
     if order:
         params["order"] = order
     async with httpx.AsyncClient() as client:
-        r = await client.get(f"{SUPA_REST}/{tabla}", params=params,
-                             headers=SUPA_HEADERS, timeout=10)
+        r = await client.get(url, params=params, headers=SUPA_HEADERS, timeout=10)
         if r.status_code != 200:
             raise HTTPException(500, f"Supabase error {r.status_code}: {r.text}")
         return r.json()
 
+# ── Test de conexión ──────────────────────────────────────────────────────────
+async def test_conexion():
+    try:
+        async with httpx.AsyncClient() as client:
+            r = await client.get(
+                f"{SUPA_REST}/usuarios?limit=1",
+                headers=SUPA_HEADERS,
+                timeout=5,
+            )
+        if r.status_code == 200:
+            print("✅ Supabase conectado correctamente")
+        else:
+            print(f"⚠️  Supabase respondió: {r.status_code} — {r.text}")
+    except Exception as e:
+        print(f"⚠️  No se pudo conectar a Supabase: {e}")
+
 # ── App ───────────────────────────────────────────────────────────────────────
 app = FastAPI(title="Sistema de Orientación Vocacional", version="1.0.0")
 
-app.add_middleware(CORSMiddleware,
+app.add_middleware(
+    CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(SecurityHeaders)
 
 @app.on_event("startup")
 async def startup():
-    try:
-        async with httpx.AsyncClient() as client:
-            r = await client.get(f"{SUPA_REST}/usuarios?limit=1",
-                                 headers=SUPA_HEADERS, timeout=5)
-        if r.status_code == 200:
-            print("✅ Supabase conectado correctamente")
-        else:
-            print(f"⚠️  Supabase: {r.status_code}")
-    except Exception as e:
-        print(f"⚠️  Supabase no disponible: {e}")
-    print("✅ Backend listo en http://127.0.0.1:8000")
+    await test_conexion()
 
-# ── Modelos Pydantic ──────────────────────────────────────────────────────────
-import html as html_lib
-
-def sanitize(v: str, maxlen: int = 200) -> str:
-    return html_lib.escape(str(v).strip())[:maxlen]
-
+# ── Modelos ───────────────────────────────────────────────────────────────────
 class UsuarioCreate(BaseModel):
-    nombre:          str
-    sexo:            Optional[str] = ""
-    edad:            Optional[int] = None
-    ciudad:          Optional[str] = ""
-    estado:          Optional[str] = ""
-    escuela:         Optional[str] = ""
+    nombre: str
+    sexo: Optional[str] = ""
+    edad: Optional[int] = None
+    ciudad: Optional[str] = ""
+    estado: Optional[str] = ""
+    escuela: Optional[str] = ""
     nivel_educativo: Optional[str] = ""
-    grado:           Optional[str] = ""
-    primera_opcion:  Optional[str] = ""
-    segunda_opcion:  Optional[str] = ""
+    grado: Optional[str] = ""
+    primera_opcion: Optional[str] = ""
+    segunda_opcion: Optional[str] = ""
 
     @field_validator("nombre")
     @classmethod
     def nombre_valido(cls, v):
-        v = sanitize(v, 100)
+        v = sanitize_text(v, 100)
         if not v or len(v) < 2:
-            raise ValueError("Nombre muy corto")
+            raise ValueError("El nombre debe tener al menos 2 caracteres")
         return v
 
     @field_validator("edad", mode="before")
@@ -151,124 +160,43 @@ class UsuarioCreate(BaseModel):
     def edad_valida(cls, v):
         if v is None or v == "":
             return None
-        v = int(v)
-        if not (10 <= v <= 100):
-            raise ValueError("Edad fuera de rango")
-        return v
+        return validate_edad(int(v))
 
 class RespuestaCreate(BaseModel):
-    usuario_id:       str
-    numero_pregunta:  int
-    area:             str
-    respuesta:        int
-    tiempo_pregunta:  Optional[int] = 0
+    usuario_id: str
+    numero_pregunta: int
+    area: str
+    respuesta: int
+    tiempo_pregunta: Optional[int] = 0
     cambio_respuesta: Optional[bool] = False
 
     @field_validator("respuesta")
     @classmethod
     def resp_valida(cls, v):
-        if not (1 <= v <= 5):
-            raise ValueError("Respuesta fuera de escala")
-        return v
+        return validate_respuesta(v)
+
+    @field_validator("numero_pregunta")
+    @classmethod
+    def num_valido(cls, v):
+        return validate_numero_pregunta(v)
 
 class RespuestasLote(BaseModel):
     usuario_id: str
     respuestas: List[RespuestaCreate]
 
 class ResultadoCreate(BaseModel):
-    usuario_id:      str
-    area_mayor:      str
-    area_menor:      Optional[str] = None
-    ranking_areas:   Optional[Any] = None
-    carrera_sugerida:Optional[str] = None
-    porcentaje:      Optional[float] = None
-
-class FinalizarTestRequest(BaseModel):
-    usuario_id:  str
-    sexo:        str
-    edad:        int
-    ciudad:      str
-    respuestas:  Dict[str, int]
-    tiempo_total:Optional[int] = 0
+    usuario_id: str
+    area_mayor: str
+    area_menor: Optional[str] = None
+    ranking_areas: Optional[Any] = None
+    carrera_sugerida: Optional[str] = None
+    porcentaje: Optional[float] = None
 
 # ── Utilidades ────────────────────────────────────────────────────────────────
 def invertir_si_aplica(numero: int, valor: int) -> int:
     if PREGUNTA_INVERTIDA_DESDE <= numero <= PREGUNTA_INVERTIDA_HASTA:
         return 6 - valor
     return valor
-
-def calcular_perfil(respuestas: dict) -> dict:
-    """Calcula perfil vocacional con softmax — sin TensorFlow."""
-    puntajes = {a: 0 for a in AREA_NOMBRES if a != "L"}
-    conteos  = {a: 0 for a in AREA_NOMBRES if a != "L"}
-    puntaje_L = []
-
-    for key, valor in respuestas.items():
-        num = int(key.replace("r", "")) if isinstance(key, str) and key.startswith("r") else int(key)
-        valor_final = invertir_si_aplica(num, int(valor))
-
-        # Determinar área por número de pregunta
-        area = None
-        areas_orden = ["A","B","C","D","E","F","G","H","I","J","K","L"]
-        rangos = {
-            "A": range(1,21),   "B": range(21,41),  "C": range(41,61),
-            "D": range(61,81),  "E": range(81,101),  "F": range(101,121),
-            "G": range(121,141),"H": range(141,161), "I": range(161,181),
-            "J": range(181,201),"K": range(201,211), "L": range(211,221),
-        }
-        for a, rng in rangos.items():
-            if num in rng:
-                area = a
-                break
-
-        if area == "L":
-            puntaje_L.append(valor_final)
-        elif area and area in puntajes:
-            puntajes[area] += valor_final
-            conteos[area]  += 1
-
-    # Porcentaje simple por área
-    porcentajes = {}
-    for a in puntajes:
-        if conteos[a] > 0:
-            porcentajes[a] = round((puntajes[a] / conteos[a] / 5) * 100, 1)
-        else:
-            porcentajes[a] = 0.0
-
-    # Softmax para suavizar
-    vals    = list(porcentajes.values())
-    max_val = max(vals) if vals else 1
-    exp_v   = {a: math.exp((v - max_val) / 10) for a, v in porcentajes.items()}
-    total   = sum(exp_v.values())
-    softmax_pct = {a: round(exp_v[a] / total * 100, 1) for a in exp_v}
-
-    ranking = sorted(softmax_pct.items(), key=lambda x: x[1], reverse=True)
-
-    consistencia_ok = True
-    if puntaje_L:
-        promedio_L = sum(puntaje_L) / len(puntaje_L)
-        consistencia_ok = promedio_L <= 2.5
-
-    top3 = ranking[:3]
-    area_mayor = ranking[0][0] if ranking else "A"
-    carrera_sugerida = CARRERAS_POR_AREA.get(area_mayor, [""])[0]
-
-    return {
-        "area_mayor":      area_mayor,
-        "area_menor":      ranking[-1][0] if ranking else None,
-        "carrera_sugerida":carrera_sugerida,
-        "porcentaje":      ranking[0][1] if ranking else 0,
-        "consistencia_ok": consistencia_ok,
-        "ranking": [
-            {"area": a, "nombre_area": AREA_NOMBRES.get(a, a),
-             "porcentaje": p, "score": round(p/100, 4)}
-            for a, p in ranking
-        ],
-        "top_3_areas": [
-            {"area": a, "nombre_area": AREA_NOMBRES.get(a, a), "porcentaje": p}
-            for a, p in top3
-        ],
-    }
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 @app.get("/")
@@ -283,34 +211,28 @@ async def health():
 @app.post("/usuario")
 async def crear_usuario(usuario: UsuarioCreate):
     data = {
-        "id":              str(uuid.uuid4()),
-        "nombre":          sanitize(usuario.nombre),
-        "sexo":            sanitize(usuario.sexo or ""),
-        "edad":            usuario.edad,
-        "ciudad":          sanitize(usuario.ciudad or ""),
-        "estado":          sanitize(usuario.estado or ""),
-        "escuela":         sanitize(usuario.escuela or ""),
-        "nivel_educativo": sanitize(usuario.nivel_educativo or ""),
-        "grado":           sanitize(usuario.grado or ""),
-        "primera_opcion":  sanitize(usuario.primera_opcion or ""),
-        "segunda_opcion":  sanitize(usuario.segunda_opcion or ""),
-        "timestamp_inicio":datetime.now().isoformat(),
+        "id": str(uuid.uuid4()),
+        "nombre": sanitize_text(usuario.nombre),
+        "sexo": sanitize_text(usuario.sexo or ""),
+        "edad": usuario.edad,
+        "ciudad": sanitize_text(usuario.ciudad or ""),
+        "estado": sanitize_text(usuario.estado or ""),
+        "escuela": sanitize_text(usuario.escuela or ""),
+        "nivel_educativo": sanitize_text(usuario.nivel_educativo or ""),
+        "grado": sanitize_text(usuario.grado or ""),
+        "primera_opcion": sanitize_text(usuario.primera_opcion or ""),
+        "segunda_opcion": sanitize_text(usuario.segunda_opcion or ""),
+        "timestamp_inicio": datetime.now().isoformat(),
     }
-    try:
-        await supa_insert("usuarios", data)
-    except Exception:
-        pass  # Continuar aunque Supabase falle
+    result = await supa_insert("usuarios", data)
     return {"success": True, "usuario_id": data["id"]}
 
 @app.patch("/usuario/{usuario_id}/finalizar")
 async def finalizar_usuario(usuario_id: str, tiempo_total: int = 0):
-    try:
-        await supa_update("usuarios", f"id=eq.{usuario_id}", {
-            "timestamp_fin": datetime.now().isoformat(),
-            "tiempo_total":  tiempo_total,
-        })
-    except Exception:
-        pass
+    await supa_update("usuarios", f"id=eq.{usuario_id}", {
+        "timestamp_fin": datetime.now().isoformat(),
+        "tiempo_total": tiempo_total,
+    })
     return {"success": True}
 
 # RESPUESTAS
@@ -318,17 +240,14 @@ async def finalizar_usuario(usuario_id: str, tiempo_total: int = 0):
 async def guardar_respuesta(r: RespuestaCreate):
     valor_final = invertir_si_aplica(r.numero_pregunta, r.respuesta)
     data = {
-        "usuario_id":       r.usuario_id,
-        "numero_pregunta":  r.numero_pregunta,
-        "area":             r.area,
-        "respuesta":        valor_final,
-        "tiempo_pregunta":  r.tiempo_pregunta or 0,
+        "usuario_id": r.usuario_id,
+        "numero_pregunta": r.numero_pregunta,
+        "area": r.area,
+        "respuesta": valor_final,
+        "tiempo_pregunta": r.tiempo_pregunta or 0,
         "cambio_respuesta": r.cambio_respuesta or False,
     }
-    try:
-        await supa_insert("respuestas", data)
-    except Exception:
-        pass
+    result = await supa_insert("respuestas", data)
     return {"success": True}
 
 @app.post("/respuestas/lote")
@@ -337,105 +256,225 @@ async def guardar_lote(lote: RespuestasLote):
     for r in lote.respuestas:
         valor_final = invertir_si_aplica(r.numero_pregunta, r.respuesta)
         datos.append({
-            "usuario_id":       lote.usuario_id,
-            "numero_pregunta":  r.numero_pregunta,
-            "area":             r.area,
-            "respuesta":        valor_final,
-            "tiempo_pregunta":  r.tiempo_pregunta or 0,
+            "usuario_id": lote.usuario_id,
+            "numero_pregunta": r.numero_pregunta,
+            "area": r.area,
+            "respuesta": valor_final,
+            "tiempo_pregunta": r.tiempo_pregunta or 0,
             "cambio_respuesta": r.cambio_respuesta or False,
         })
-    try:
-        await supa_insert_many("respuestas", datos)
-    except Exception:
-        pass
+    await supa_insert_many("respuestas", datos)
     return {"success": True, "count": len(datos)}
 
 # RESULTADOS
 @app.post("/resultado")
 async def guardar_resultado(resultado: ResultadoCreate):
     data = {
-        "usuario_id":      resultado.usuario_id,
-        "area_mayor":      resultado.area_mayor,
-        "area_menor":      resultado.area_menor,
-        "ranking_areas":   resultado.ranking_areas,
-        "carrera_sugerida":resultado.carrera_sugerida,
-        "porcentaje":      resultado.porcentaje,
-        "timestamp":       datetime.now().isoformat(),
+        "usuario_id": resultado.usuario_id,
+        "area_mayor": resultado.area_mayor,
+        "area_menor": resultado.area_menor,
+        "ranking_areas": resultado.ranking_areas,
+        "carrera_sugerida": resultado.carrera_sugerida,
+        "porcentaje": resultado.porcentaje,
+        "timestamp": datetime.now().isoformat(),
     }
-    try:
-        await supa_insert("resultados", data)
-    except Exception:
-        pass
+    await supa_insert("resultados", data)
     return {"success": True}
-
-@app.post("/finalizar-test")
-async def finalizar_test(req: FinalizarTestRequest):
-    # Calcular perfil sin TensorFlow
-    perfil = calcular_perfil(req.respuestas)
-
-    # Guardar respuestas
-    datos_respuestas = []
-    for key, valor in req.respuestas.items():
-        num = int(key.replace("r", "")) if isinstance(key, str) and key.startswith("r") else int(key)
-        datos_respuestas.append({
-            "usuario_id":       req.usuario_id,
-            "numero_pregunta":  num,
-            "area":             "X",
-            "respuesta":        invertir_si_aplica(num, int(valor)),
-            "tiempo_pregunta":  0,
-            "cambio_respuesta": False,
-        })
-    try:
-        await supa_insert_many("respuestas", datos_respuestas)
-    except Exception:
-        pass
-
-    # Guardar resultado
-    try:
-        await supa_insert("resultados", {
-            "usuario_id":       req.usuario_id,
-            "area_mayor":       perfil["area_mayor"],
-            "ranking_areas":    perfil["ranking"],
-            "carrera_sugerida": perfil["carrera_sugerida"],
-            "porcentaje":       float(perfil["porcentaje"]),
-            "timestamp":        datetime.now().isoformat(),
-        })
-    except Exception:
-        pass
-
-    # Finalizar usuario
-    try:
-        await supa_update("usuarios", f"id=eq.{req.usuario_id}", {
-            "timestamp_fin": datetime.now().isoformat(),
-            "tiempo_total":  req.tiempo_total or 0,
-        })
-    except Exception:
-        pass
-
-    return {"success": True, "usuario_id": req.usuario_id, "prediccion": perfil}
 
 @app.get("/estadisticas")
 async def estadisticas():
     try:
-        usuarios   = await supa_select("usuarios",  "select=id")
-        resultados = await supa_select("resultados","select=id")
+        usuarios = await supa_select("usuarios", "select=id")
+        resultados = await supa_select("resultados", "select=id")
         return {
-            "total_usuarios":   len(usuarios),
+            "total_usuarios": len(usuarios),
             "total_resultados": len(resultados),
-            "timestamp":        datetime.now().isoformat(),
+            "timestamp": datetime.now().isoformat(),
         }
     except Exception as e:
         return {"error": str(e)}
 
+@app.post("/ia/predict")
+async def ia_predict(req: IARequest):
+
+    result = predictor.predict(
+        respuestas=req.respuestas,
+        sexo=req.sexo,
+        edad=req.edad,
+        ciudad=req.ciudad
+    )
+
+    result["texto_avatar"] = predictor.generar_texto_avatar(result)
+    return result
+
+class FinalizarTestRequest(BaseModel):
+    usuario_id: str
+    sexo: str
+    edad: int
+    ciudad: str
+    respuestas: Dict[str, int]
+    tiempo_total: Optional[int] = 0
+    
+@app.post("/voice/test_intro")
+async def voice_test_intro(payload: dict):
+    texto = payload.get("text", "")
+
+    audio = await generar_voz(texto)
+
+    return {
+        "audio_base64": base64.b64encode(audio).decode()
+    }
+
+@app.post("/finalizar-test")
+async def finalizar_test(req: FinalizarTestRequest):
+
+    # 1) Guardar respuestas en Supabase (tabla respuestas)
+    datos_respuestas = []
+
+    for key, valor in req.respuestas.items():
+
+        # Convertir "r1" -> 1
+        if isinstance(key, str) and key.startswith("r"):
+            numero = int(key.replace("r", ""))
+        else:
+            numero = int(key)
+
+        valor_final = invertir_si_aplica(numero, int(valor))
+
+        datos_respuestas.append({
+            "usuario_id": req.usuario_id,
+            "numero_pregunta": numero,
+            "area": "X",  # si no usas el campo area, puedes dejarlo fijo
+            "respuesta": valor_final,
+            "tiempo_pregunta": 0,
+            "cambio_respuesta": False,
+        })
+
+    await supa_insert_many("respuestas", datos_respuestas)
+
+    # 2) Ejecutar IA
+    pred_result = predictor.predict(
+        respuestas=req.respuestas,
+        sexo=req.sexo,
+        edad=req.edad,
+        ciudad=req.ciudad
+    )
+
+    pred_result["texto_avatar"] = predictor.generar_texto_avatar(pred_result)
+
+    # 3) Sacar top area
+    top_area = pred_result["top_3_areas"][0]["area"]
+    top_nombre = pred_result["top_3_areas"][0]["nombre_area"]
+    top_porcentaje = pred_result["top_3_areas"][0]["porcentaje"]
+
+    # 4) Carrera sugerida (primera recomendada si existe)
+    carrera_sugerida = None
+    if len(pred_result["carreras_recomendadas"]) > 0:
+        carrera_sugerida = pred_result["carreras_recomendadas"][0]["nombre"]
+
+    # 5) Guardar resultado en Supabase
+    resultado_db = {
+        "usuario_id": req.usuario_id,
+        "area_mayor": top_nombre,
+        "ranking_areas": pred_result["ranking"],
+        "carrera_sugerida": carrera_sugerida,
+        "porcentaje": float(top_porcentaje),
+        "timestamp": datetime.now().isoformat(),
+    }
+
+    await supa_insert("resultados", resultado_db)
+
+    # 6) Finalizar usuario
+    await supa_update("usuarios", f"id=eq.{req.usuario_id}", {
+        "timestamp_fin": datetime.now().isoformat(),
+        "tiempo_total": req.tiempo_total or 0,
+    })
+
+    # 7) Respuesta final al frontend
+    return {
+        "success": True,
+        "usuario_id": req.usuario_id,
+        "prediccion": pred_result
+    }
+
 @app.get("/usuario/{usuario_id}/resultado")
-async def obtener_resultado(usuario_id: str):
+async def obtener_resultado_usuario(usuario_id: str):
     try:
-        resultados = await supa_select("resultados",
-            filtro=f"usuario_id=eq.{usuario_id}", order="timestamp.desc")
-        if not resultados:
-            raise HTTPException(404, "No hay resultados")
-        return {"success": True, "resultado": resultados[0]}
+        resultados = await supa_select(
+            "resultados",
+            filtro=f"usuario_id=eq.{usuario_id}",
+            order="timestamp.desc"
+        )
+
+        if not resultados or len(resultados) == 0:
+            raise HTTPException(status_code=404, detail="No hay resultados para este usuario")
+
+        return {
+            "success": True,
+            "usuario_id": usuario_id,
+            "resultado": resultados[0]
+        }
+
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(500, str(e))
+        raise HTTPException(status_code=500, detail=str(e))
+ 
+async def generar_voz(texto: str):
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{ELEVEN_VOICE_ID}"
+
+    headers = {
+        "xi-api-key": ELEVEN_API_KEY,
+        "Content-Type": "application/json"
+    }
+
+    payload = {
+        "text": texto,
+        "model_id": "eleven_multilingual_v2",
+        "voice_settings": {
+            "stability": 0.5,
+            "similarity_boost": 0.75
+        }
+    }
+
+    async with httpx.AsyncClient() as client:
+        r = await client.post(url, json=payload, headers=headers)
+
+        if r.status_code != 200:
+            raise Exception(f"ElevenLabs error: {r.text}")
+
+        return r.content  # AUDIO BINARIO
+    
+@app.post("/voice/welcome") 
+async def voice_welcome(): 
+    try: 
+        texto = (
+            "¡Hola! Soy tu orientadora vocacional. "
+            "Voy a ayudarte a descubrir cuál es la carrera ideal para ti. "
+            "Completa tus datos y comienza el test. "
+            "¡Tómate tu tiempo y responde con sinceridad!"
+        )
+    
+        audio = await generar_voz(texto) 
+        
+        return { 
+            "text": texto, 
+            "audio_base64": base64.b64encode(audio).decode() 
+        } 
+    except Exception as e: 
+        print("VOICE ERROR:", e) 
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@app.post("/voice/instructions")
+async def voice_instructions():
+    texto = (
+        "Responde con sinceridad. No hay respuestas correctas o incorrectas. "
+        "Este test analizará tus intereses y habilidades."
+    )
+
+    audio = await generar_voz(texto)
+
+    return {
+        "text": texto,
+        "audio_base64": base64.b64encode(audio).decode()
+    }
